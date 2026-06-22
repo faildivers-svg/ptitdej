@@ -1,0 +1,1132 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#080b14">
+<title>Petit-Déj · Urgences</title>
+<style>
+:root{
+  --bg0:#080b14;--bg1:#0f1420;--bg2:#161c2d;--bg3:#1e2640;--card:#192032;
+  --br1:rgba(255,255,255,0.06);--br2:rgba(255,255,255,0.12);--br3:rgba(255,255,255,0.2);
+  --t1:#eef0f8;--t2:#8892ac;--t3:#555f78;
+  --ac:#5b8ff9;--ac2:#3d72e8;
+  --ok:#22c55e;--err:#f43f5e;--warn:#f59e0b;--purple:#a78bfa;
+  --c-b1:#22c55e;--c-b1b:rgba(34,197,94,0.13);
+  --c-b2:#f472b6;--c-b2b:rgba(244,114,182,0.13);
+  --c-ma:#fbbf24;--c-mab:rgba(251,191,36,0.13);
+  --r:14px;--rsm:9px;--rp:20px;
+}
+[data-theme="light"]{
+  --bg0:#eef1f9;--bg1:#e4e8f5;--bg2:#d8dff0;--bg3:#ccd4ea;--card:#ffffff;
+  --br1:rgba(0,0,0,0.07);--br2:rgba(0,0,0,0.13);--br3:rgba(0,0,0,0.22);
+  --t1:#0f1420;--t2:#4a5470;--t3:#8892ac;--ac:#2563eb;--ac2:#1d4ed8;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;}
+body{background:var(--bg0);color:var(--t1);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;overflow-x:hidden;line-height:1.4;}
+
+/* ─── SETUP ─────────────────────────────────── */
+.setup{position:fixed;inset:0;background:var(--bg0);z-index:500;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px 20px;overflow-y:auto;}
+.setup.gone{display:none;}
+.ss-glow{width:160px;height:160px;border-radius:50%;background:radial-gradient(circle,rgba(91,143,249,0.2) 0%,transparent 70%);display:flex;align-items:center;justify-content:center;font-size:60px;margin-bottom:18px;flex-shrink:0;}
+.ss-title{font-size:24px;font-weight:800;letter-spacing:-0.5px;text-align:center;margin-bottom:5px;}
+.ss-sub{font-size:13px;color:var(--t2);text-align:center;margin-bottom:28px;line-height:1.6;}
+.ss-box{width:100%;max-width:400px;}
+
+.prof-row{display:flex;gap:11px;margin-bottom:18px;}
+.prof-card{flex:1;padding:18px 10px 14px;border-radius:var(--r);border:1.5px solid var(--br2);background:var(--bg2);color:var(--t2);font-size:12px;font-weight:700;cursor:pointer;text-align:center;transition:all 0.17s;}
+.prof-card .ico{font-size:30px;display:block;margin-bottom:9px;}
+.prof-card .lbl{font-size:14px;font-weight:800;color:var(--t1);display:block;margin-bottom:2px;}
+.prof-card.sel{border-color:var(--ac);background:rgba(91,143,249,0.1);box-shadow:0 0 0 1px var(--ac) inset;}
+
+.sec-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px;}
+.sec-card{padding:13px 8px;border-radius:var(--rsm);border:1.5px solid var(--br2);background:var(--bg2);color:var(--t2);font-size:13px;font-weight:700;cursor:pointer;text-align:center;transition:all 0.14s;}
+.sec-card.full{grid-column:1/-1;}
+.sec-card.sel-b1{border-color:var(--c-b1);background:var(--c-b1b);color:var(--c-b1);}
+.sec-card.sel-b2{border-color:var(--c-b2);background:var(--c-b2b);color:var(--c-b2);}
+.sec-card.sel-ma{border-color:var(--c-ma);background:var(--c-mab);color:var(--c-ma);}
+
+.hint-box{background:var(--bg2);border:1px solid var(--br2);border-radius:var(--rsm);padding:13px;margin-bottom:14px;font-size:12px;color:var(--t2);line-height:1.7;}
+
+/* ─── HEADER ─────────────────────────────────── */
+header{background:var(--bg1);border-bottom:1px solid var(--br1);padding:11px 16px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);}
+.h-brand{display:flex;align-items:center;gap:10px;}
+.h-icon{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,rgba(91,143,249,0.3),rgba(91,143,249,0.08));border:1px solid rgba(91,143,249,0.28);display:flex;align-items:center;justify-content:center;font-size:19px;}
+.h-title{font-size:15px;font-weight:800;letter-spacing:-0.2px;}
+.h-sub{font-size:11px;color:var(--t2);margin-top:1px;}
+.h-actions{display:flex;gap:7px;}
+.ibtn{background:var(--bg3);border:1px solid var(--br2);border-radius:var(--rsm);color:var(--t1);width:36px;height:36px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:16px;transition:background 0.13s;}
+.ibtn:active{background:var(--br3);}
+
+/* ─── SESSION BAR ────────────────────────────── */
+.sbar{background:rgba(91,143,249,0.06);border-bottom:1px solid var(--br1);padding:7px 16px;display:flex;align-items:center;justify-content:space-between;}
+.scode{font-weight:800;color:var(--ac);letter-spacing:1.5px;font-size:13px;font-variant-numeric:tabular-nums;}
+.pill-btn{background:var(--bg3);border:1px solid var(--br2);border-radius:20px;color:var(--t1);font-size:11px;font-weight:700;padding:5px 12px;cursor:pointer;transition:all 0.12s;white-space:nowrap;}
+.pill-btn:active{transform:scale(0.95);}
+.pill-row{display:flex;gap:6px;}
+
+/* ─── FILTER BAR ─────────────────────────────── */
+.filter-bar{padding:10px 16px 12px;background:var(--bg1);border-bottom:1px solid var(--br1);display:none;}
+.filter-label{font-size:10px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:0.7px;margin-bottom:8px;}
+.filter-row{display:flex;gap:7px;}
+.ft-btn{flex:1;padding:7px 4px;border-radius:20px;border:1.5px solid var(--br2);background:var(--bg3);color:var(--t2);font-size:12px;font-weight:700;cursor:pointer;text-align:center;transition:all 0.13s;}
+.ft-btn.fb1{border-color:var(--c-b1);background:var(--c-b1b);color:var(--c-b1);}
+.ft-btn.fb2{border-color:var(--c-b2);background:var(--c-b2b);color:var(--c-b2);}
+.ft-btn.fma{border-color:var(--c-ma);background:var(--c-mab);color:var(--c-ma);}
+.ft-btn.fall{border-color:var(--ac);background:rgba(91,143,249,0.12);color:var(--ac);}
+
+/* ─── TABS ───────────────────────────────────── */
+.tabs{display:flex;background:var(--bg1);border-bottom:1px solid var(--br1);}
+.tab{flex:1;padding:12px 6px;text-align:center;font-size:12px;font-weight:700;color:var(--t2);cursor:pointer;border-bottom:2px solid transparent;transition:all 0.13s;white-space:nowrap;letter-spacing:0.1px;}
+.tab.active{color:var(--ac);border-bottom-color:var(--ac);}
+.tab-badge{display:inline-block;background:var(--err);color:#fff;font-size:10px;font-weight:800;padding:1px 6px;border-radius:8px;margin-left:4px;vertical-align:1px;}
+
+/* ─── VIEWS ──────────────────────────────────── */
+.view{display:none;padding:15px;}
+.view.active{display:block;}
+
+/* ─── CARD ───────────────────────────────────── */
+.card{background:var(--card);border:1px solid var(--br1);border-radius:var(--rp);padding:16px;margin-bottom:13px;box-shadow:0 2px 10px rgba(0,0,0,0.12);}
+.card-ttl{font-size:10px;font-weight:800;color:var(--t3);text-transform:uppercase;letter-spacing:0.9px;margin-bottom:12px;}
+
+/* ─── INPUTS ─────────────────────────────────── */
+input[type=text],input[type=time],select{width:100%;background:var(--bg2);border:1.5px solid var(--br2);border-radius:var(--rsm);color:var(--t1);font-size:15px;padding:11px 13px;outline:none;-webkit-appearance:none;transition:border-color 0.14s,box-shadow 0.14s;}
+input:focus,select:focus{border-color:var(--ac);box-shadow:0 0 0 3px rgba(91,143,249,0.14);}
+select option{background:var(--bg2);}
+.ig{margin-bottom:12px;}
+.ig label{display:block;font-size:11px;font-weight:700;color:var(--t2);margin-bottom:5px;text-transform:uppercase;letter-spacing:0.5px;}
+.ir{display:flex;gap:8px;}
+.ir .ig{flex:1;}
+
+/* ─── BUTTONS ────────────────────────────────── */
+.btn{display:block;width:100%;padding:13px;border-radius:var(--rsm);border:none;font-size:14px;font-weight:800;cursor:pointer;text-align:center;transition:all 0.13s;letter-spacing:0.1px;}
+.btn:active{transform:scale(0.97);}
+.btn-primary{background:var(--ac);color:#fff;box-shadow:0 4px 14px rgba(91,143,249,0.32);}
+.btn-primary:active{background:var(--ac2);}
+.btn-secondary{background:var(--bg3);color:var(--t1);border:1px solid var(--br2);}
+.btn-danger{background:rgba(244,63,94,0.11);color:var(--err);border:1px solid rgba(244,63,94,0.24);}
+.btn-success{background:rgba(34,197,94,0.11);color:var(--ok);border:1px solid rgba(34,197,94,0.24);}
+.btn-jeun{background:rgba(167,139,250,0.14);color:var(--purple);border:1.5px solid rgba(167,139,250,0.3);font-size:14px;font-weight:800;}
+.btn-sm{display:inline-block;width:auto;padding:7px 13px;font-size:12px;}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;}
+
+/* ─── QCM CHIPS ──────────────────────────────── */
+.qg{margin-bottom:16px;}
+.ql{font-size:11px;font-weight:800;color:var(--t3);text-transform:uppercase;letter-spacing:0.7px;margin-bottom:8px;}
+.qr{display:flex;flex-wrap:wrap;gap:7px;}
+.qb{padding:9px 15px;border-radius:22px;border:1.5px solid var(--br2);background:var(--bg2);color:var(--t1);font-size:13px;font-weight:600;cursor:pointer;transition:all 0.13s;user-select:none;}
+.qb:active{transform:scale(0.93);}
+.qb.sd{border-color:var(--ac);background:rgba(91,143,249,0.18);color:#a0bfff;}
+.qb.so{border-color:var(--purple);background:rgba(167,139,250,0.18);color:#d4b9ff;}
+.qb.sf{border-color:var(--warn);background:rgba(245,158,11,0.18);color:#fcd34d;}
+.qb.ss{border-color:var(--ok);background:rgba(34,197,94,0.18);color:#86efac;}
+.qb.se{border-color:var(--c-b2);background:rgba(244,114,182,0.18);color:#fbcfe8;}
+/* Jeun button state */
+.qb.sjeun{border-color:var(--purple);background:rgba(167,139,250,0.22);color:#d4b9ff;font-weight:800;}
+
+.divider{height:1px;background:var(--br1);margin:12px 0;}
+
+/* ─── PATIENT CARDS ──────────────────────────── */
+.pc{background:var(--card);border:1px solid var(--br1);border-radius:var(--r);padding:13px 15px;margin-bottom:8px;cursor:pointer;position:relative;transition:border-color 0.14s,transform 0.1s;box-shadow:0 1px 7px rgba(0,0,0,0.1);}
+.pc:active{transform:scale(0.99);}
+.pc.ordered{border-left:3px solid var(--ok);}
+.pc.jeun{border-left:3px solid var(--purple);}
+.pc-h{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.pc-name{font-size:15px;font-weight:800;letter-spacing:-0.1px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.pc-chips{display:flex;gap:5px;align-items:center;flex-shrink:0;}
+.sc-chip{font-size:10px;font-weight:800;padding:3px 8px;border-radius:10px;letter-spacing:0.2px;}
+.sc-chip.b1{background:var(--c-b1b);color:var(--c-b1);border:1px solid rgba(34,197,94,0.22);}
+.sc-chip.b2{background:var(--c-b2b);color:var(--c-b2);border:1px solid rgba(244,114,182,0.22);}
+.sc-chip.ma{background:var(--c-mab);color:var(--c-ma);border:1px solid rgba(251,191,36,0.22);}
+.sc-chip.other{background:var(--bg3);color:var(--t2);border:1px solid var(--br2);}
+.bx-chip{font-size:10px;font-weight:700;padding:3px 8px;border-radius:10px;background:var(--bg3);color:var(--t2);border:1px solid var(--br2);}
+.pc-sum{font-size:12px;color:var(--t2);margin-top:6px;line-height:1.5;}
+.pc-sum.jeun-sum{color:var(--purple);font-weight:700;}
+.pc-del{position:absolute;top:9px;right:9px;width:27px;height:27px;border-radius:50%;background:rgba(244,63,94,0.12);border:1px solid rgba(244,63,94,0.18);color:var(--err);display:none;align-items:center;justify-content:center;font-size:12px;cursor:pointer;}
+.pc:active .pc-del{display:flex;}
+
+/* ready badge on patient card */
+.ready-badge{display:inline-block;background:rgba(34,197,94,0.15);color:var(--ok);border:1px solid rgba(34,197,94,0.25);font-size:10px;font-weight:800;padding:2px 8px;border-radius:8px;margin-left:8px;vertical-align:2px;}
+
+/* ─── PREP CARDS ─────────────────────────────── */
+.prc{background:var(--card);border:1px solid var(--br1);border-radius:var(--r);padding:13px 14px;margin-bottom:7px;display:flex;align-items:flex-start;gap:11px;box-shadow:0 1px 7px rgba(0,0,0,0.09);transition:opacity 0.2s;}
+.prc.done-c{opacity:0.4;}
+.prc.jeun-c{border-left:3px solid var(--purple);}
+.prcheck{width:28px;height:28px;min-width:28px;border-radius:50%;border:2px solid var(--br3);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all 0.14s;font-size:13px;margin-top:1px;flex-shrink:0;}
+.prcheck.done{background:var(--ok);border-color:var(--ok);color:#fff;}
+.pri{flex:1;min-width:0;}
+.prbox{font-size:13px;font-weight:800;color:var(--ac);margin-bottom:2px;}
+.prname{font-size:12px;color:var(--t2);margin-bottom:6px;}
+.prtags{display:flex;flex-wrap:wrap;gap:5px;}
+.prtag{font-size:11px;font-weight:700;padding:3px 10px;border-radius:11px;}
+.prtag.d{background:rgba(91,143,249,0.14);color:#a0bfff;}
+.prtag.f{background:rgba(245,158,11,0.14);color:#fcd34d;}
+.prtag.s{background:rgba(34,197,94,0.14);color:#86efac;}
+.prtag.e{background:rgba(244,114,182,0.14);color:#fbcfe8;}
+.prtag.n{background:var(--bg3);color:var(--t3);}
+.prtag.jeun{background:rgba(167,139,250,0.18);color:var(--purple);font-size:12px;}
+
+/* ─── OVERLAYS ───────────────────────────────── */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.84);z-index:200;padding:16px;overflow-y:auto;backdrop-filter:blur(5px);}
+.overlay.open{display:flex;flex-direction:column;}
+.ocard{background:var(--card);border-radius:var(--rp);padding:20px 17px;max-width:480px;width:100%;margin:auto;border:1px solid var(--br2);box-shadow:0 20px 60px rgba(0,0,0,0.5);}
+.o-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:3px;}
+.otitle{font-size:18px;font-weight:800;letter-spacing:-0.3px;}
+.osub{font-size:12px;color:var(--t2);margin-bottom:18px;margin-top:2px;}
+
+/* Jeun big button in overlay */
+.jeun-banner{background:rgba(167,139,250,0.13);border:1.5px solid rgba(167,139,250,0.3);border-radius:var(--rsm);padding:14px 16px;margin-bottom:16px;display:flex;align-items:center;gap:12px;cursor:pointer;transition:all 0.13s;}
+.jeun-banner.active{background:rgba(167,139,250,0.25);border-color:var(--purple);}
+.jeun-banner:active{transform:scale(0.98);}
+.jeun-ico{font-size:26px;flex-shrink:0;}
+.jeun-lbl{font-size:14px;font-weight:800;color:var(--purple);}
+.jeun-sub{font-size:11px;color:var(--t2);margin-top:1px;}
+.jeun-check{width:24px;height:24px;border-radius:50%;border:2px solid rgba(167,139,250,0.4);display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;margin-left:auto;transition:all 0.13s;}
+.jeun-check.on{background:var(--purple);border-color:var(--purple);color:#fff;}
+
+/* ─── SYNC BAR ───────────────────────────────── */
+.syncbar{background:var(--bg1);border-top:1px solid var(--br1);padding:7px 16px;display:flex;align-items:center;justify-content:space-between;font-size:11px;color:var(--t2);}
+.sdot{width:7px;height:7px;border-radius:50%;display:inline-block;margin-right:6px;}
+.sdot.ok{background:var(--ok);box-shadow:0 0 5px var(--ok);}
+.sdot.off{background:var(--err);}
+.sdot.wait{background:var(--warn);}
+
+/* ─── TIMER BAR ──────────────────────────────── */
+.timerbar{background:rgba(244,63,94,0.08);border:1px solid rgba(244,63,94,0.18);border-radius:var(--rsm);padding:7px 13px;font-size:12px;color:var(--err);display:flex;align-items:center;justify-content:space-between;margin-bottom:11px;}
+
+/* ─── SETTINGS ───────────────────────────────── */
+.srow{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--br1);}
+.srow:last-child{border-bottom:none;}
+.toggle{position:relative;width:46px;height:26px;cursor:pointer;}
+.toggle input{display:none;}
+.ttrack{width:46px;height:26px;background:var(--bg3);border-radius:13px;border:1px solid var(--br2);transition:background 0.2s;}
+.toggle input:checked+.ttrack{background:var(--ac);}
+.tthumb{position:absolute;top:3px;left:3px;width:20px;height:20px;background:#fff;border-radius:50%;transition:left 0.2s;box-shadow:0 1px 3px rgba(0,0,0,0.3);}
+.toggle input:checked~.tthumb{left:23px;}
+
+.info-block{background:var(--bg2);border-radius:var(--rsm);padding:12px 14px;font-size:12px;color:var(--t2);line-height:1.9;}
+.info-block strong{color:var(--t1);}
+
+/* ─── EMPTY STATE ────────────────────────────── */
+.empty{text-align:center;padding:46px 20px;color:var(--t2);}
+.empty-i{font-size:42px;margin-bottom:11px;display:block;}
+.empty-t{font-size:15px;font-weight:700;color:var(--t1);margin-bottom:5px;}
+.empty-s{font-size:12px;}
+
+.prep-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:13px;}
+.prep-cpill{background:var(--ac);color:#fff;font-size:12px;font-weight:800;padding:4px 12px;border-radius:12px;}
+.sec-sep{font-size:10px;font-weight:800;color:var(--t3);text-transform:uppercase;letter-spacing:0.9px;margin:16px 0 7px;padding-left:2px;}
+
+/* ─── PUSH NOTIFICATION BANNER ───────────────── */
+.push-banner{
+  position:fixed;top:0;left:0;right:0;z-index:600;
+  background:var(--ok);color:#fff;
+  padding:14px 18px;
+  display:flex;align-items:center;gap:12px;
+  box-shadow:0 4px 20px rgba(34,197,94,0.4);
+  transform:translateY(-100%);
+  transition:transform 0.3s cubic-bezier(0.34,1.56,0.64,1);
+}
+.push-banner.show{transform:translateY(0);}
+.push-banner.purple{background:var(--purple);box-shadow:0 4px 20px rgba(167,139,250,0.4);}
+.push-ico{font-size:22px;flex-shrink:0;}
+.push-txt{flex:1;font-size:13px;font-weight:700;line-height:1.4;}
+.push-close{font-size:18px;cursor:pointer;opacity:0.8;flex-shrink:0;}
+
+/* ─── QR ─────────────────────────────────────── */
+#qr-canvas{border-radius:var(--rsm);display:block;margin:0 auto;}
+.file-inp{width:100%;background:var(--bg2);border:1.5px dashed var(--br3);padding:11px;font-size:13px;color:var(--t2);border-radius:var(--rsm);}
+
+/* ─── NOTIF ──────────────────────────────────── */
+.notif{position:fixed;bottom:72px;left:50%;transform:translateX(-50%);background:var(--bg3);border:1px solid var(--br3);border-radius:var(--r);padding:9px 18px;font-size:13px;font-weight:700;z-index:400;white-space:nowrap;pointer-events:none;box-shadow:0 4px 18px rgba(0,0,0,0.35);animation:nup .2s ease,nout .35s ease 2.4s forwards;}
+@keyframes nup{from{transform:translateX(-50%) translateY(12px);opacity:0;}to{transform:translateX(-50%) translateY(0);opacity:1;}}
+@keyframes nout{to{opacity:0;transform:translateX(-50%) translateY(8px);}}
+@media(max-width:360px){.qb{font-size:12px;padding:8px 11px;}}
+</style>
+</head>
+<body>
+
+<!-- Push notification banner (haut d'écran) -->
+<div class="push-banner" id="push-banner">
+  <div class="push-ico" id="push-ico">✅</div>
+  <div class="push-txt" id="push-txt">Commande prête</div>
+  <div class="push-close" onclick="closePush()">✕</div>
+</div>
+
+<!-- ══════ SETUP SCREEN ══════ -->
+<div class="setup" id="setup">
+  <div class="ss-glow">🍞</div>
+  <div class="ss-title">Petit-Déj Urgences</div>
+  <div class="ss-sub">Configurez votre session pour commencer</div>
+  <div class="ss-box">
+    <div class="prof-row">
+      <div class="prof-card" id="sp-a" onclick="pickProfile('A')">
+        <span class="ico">🚶</span><span class="lbl">Profil A</span>Prise de commande
+      </div>
+      <div class="prof-card" id="sp-b" onclick="pickProfile('B')">
+        <span class="ico">🧺</span><span class="lbl">Profil B</span>Préparation chariot
+      </div>
+    </div>
+
+    <!-- Sector — Profil A -->
+    <div id="sector-block" style="display:none;">
+      <div class="ig"><label>Votre module de soins</label></div>
+      <div class="sec-grid">
+        <div class="sec-card" id="sc-b1" onclick="pickSector('B1')">🟢 Module B1</div>
+        <div class="sec-card" id="sc-b2" onclick="pickSector('B2')">🩷 Module B2</div>
+        <div class="sec-card full" id="sc-ma" onclick="pickSector('MA')">🟡 Module A — Salle d'attente</div>
+      </div>
+    </div>
+
+    <!-- Profil B -->
+    <div id="profb-block" style="display:none;">
+      <div class="hint-box">📱 Scannez le QR code affiché par l'AS en secteur, ou entrez le code session. Laissez vide pour rejoindre automatiquement la dernière session.</div>
+      <div class="ig">
+        <label>Code session (optionnel)</label>
+        <input type="text" id="manual-sess" placeholder="Ex : 0622-0730" maxlength="12" style="text-transform:uppercase;font-size:17px;font-weight:800;letter-spacing:2px;">
+      </div>
+    </div>
+
+    <button class="btn btn-primary" id="start-btn" onclick="startApp()" disabled>Démarrer →</button>
+    <button class="btn btn-secondary" onclick="toggleTheme()" style="margin-top:9px;font-size:12px;">☀️ Changer de thème</button>
+  </div>
+</div>
+
+<!-- ══════ MAIN APP ══════ -->
+<div id="app" style="display:none;">
+
+<header>
+  <div class="h-brand">
+    <div class="h-icon">🍞</div>
+    <div><div class="h-title">Petit-Déj Urgences</div><div class="h-sub" id="h-sub">—</div></div>
+  </div>
+  <div class="h-actions">
+    <div class="ibtn" onclick="toggleTheme()">☀️</div>
+    <div class="ibtn" onclick="showTab('settings')">⚙️</div>
+  </div>
+</header>
+
+<div class="sbar">
+  <div><span style="font-size:10px;color:var(--t3);text-transform:uppercase;letter-spacing:0.5px;">Session </span><span class="scode" id="s-display">—</span></div>
+  <div class="pill-row">
+    <div class="pill-btn" id="qr-pill" onclick="showQR()">📱 QR</div>
+    <div class="pill-btn" onclick="syncNow()">🔄</div>
+    <div class="pill-btn" onclick="quitSession()">✕</div>
+  </div>
+</div>
+
+<div class="filter-bar" id="filter-bar">
+  <div class="filter-label">Filtrer par module</div>
+  <div class="filter-row">
+    <div class="ft-btn" id="ft-b1" onclick="setFilter('B1')">🟢 B1</div>
+    <div class="ft-btn" id="ft-b2" onclick="setFilter('B2')">🩷 B2</div>
+    <div class="ft-btn" id="ft-ma" onclick="setFilter('MA')">🟡 A</div>
+    <div class="ft-btn" id="ft-all" onclick="setFilter('ALL')">✦ Tout</div>
+  </div>
+</div>
+
+<div class="tabs">
+  <div class="tab active" id="tab-patients" onclick="showTab('patients')">👥 Patients</div>
+  <div class="tab" id="tab-prep" onclick="showTab('prep')">📋 Prépa <span class="tab-badge" id="prep-badge" style="display:none">0</span></div>
+  <div class="tab" id="tab-settings" onclick="showTab('settings')">⚙️</div>
+</div>
+
+<!-- ── VIEW PATIENTS ── -->
+<div class="view active" id="view-patients">
+  <div class="timerbar" id="timerbar" style="display:none;">🕐 Suppression dans : <strong id="timer-cd">—</strong></div>
+
+  <div class="card">
+    <div class="card-ttl">➕ Nouveau patient</div>
+    <div class="ir">
+      <div class="ig" style="flex:1.4;">
+        <label>Nom / ID patient</label>
+        <input type="text" id="new-name" placeholder="Dupont J." maxlength="30" autocomplete="off">
+      </div>
+      <div class="ig" style="flex:1;">
+        <label>Localisation <span style="color:var(--t3);font-weight:400;text-transform:none;">(optionnel)</span></label>
+        <select id="new-box"></select>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-primary" style="flex:1;" onclick="addAndOrder()">➕ Ajouter + Commande</button>
+      <button class="btn btn-secondary btn-sm" onclick="addOnly()">Ajouter</button>
+      <button class="btn btn-secondary btn-sm" onclick="openOCR()">📷 OCR</button>
+    </div>
+  </div>
+
+  <div id="patient-list"></div>
+</div>
+
+<!-- ── VIEW PREP ── -->
+<div class="view" id="view-prep">
+  <div class="prep-hdr">
+    <div style="font-size:16px;font-weight:800;">Liste de préparation</div>
+    <div class="prep-cpill" id="prep-count">0</div>
+  </div>
+  <div id="prep-list"></div>
+  <div class="btn-row" style="margin-top:13px;">
+    <button class="btn btn-secondary btn-sm" onclick="syncNow()">🔄 Actualiser</button>
+    <button class="btn btn-danger btn-sm" onclick="resetOrders()">🗑️ Réinit.</button>
+    <button class="btn btn-secondary btn-sm" onclick="exportRecap()">📤 Export</button>
+  </div>
+</div>
+
+<!-- ── VIEW SETTINGS ── -->
+<div class="view" id="view-settings">
+  <div class="card">
+    <div class="card-ttl">🔔 Notifications</div>
+    <div class="srow">
+      <div><div style="font-size:14px;font-weight:600;">Activer les notifications push</div><div style="font-size:11px;color:var(--t2);">Alerte l'AS du module quand la commande est prête</div></div>
+      <label class="toggle"><input type="checkbox" id="notif-on" onchange="saveSettings();requestNotifPerm()"><div class="ttrack"></div><div class="tthumb"></div></label>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-ttl">🕐 Suppression automatique — RGPD</div>
+    <div class="srow">
+      <div><div style="font-size:14px;font-weight:600;">Activer la suppression auto</div><div style="font-size:11px;color:var(--t2);">Efface tout après le délai configuré</div></div>
+      <label class="toggle"><input type="checkbox" id="autodel-on" onchange="saveSettings()"><div class="ttrack"></div><div class="tthumb"></div></label>
+    </div>
+    <div class="ig" style="margin-top:13px;">
+      <label>Délai après le premier ajout</label>
+      <select id="autodel-h" onchange="saveSettings()">
+        <option value="2">2 heures</option><option value="4" selected>4 heures</option>
+        <option value="6">6 heures</option><option value="8">8 heures</option>
+      </select>
+    </div>
+    <div class="srow">
+      <div><div style="font-size:14px;font-weight:600;">Suppression à heure fixe</div></div>
+      <label class="toggle"><input type="checkbox" id="use-fixed" onchange="saveSettings()"><div class="ttrack"></div><div class="tthumb"></div></label>
+    </div>
+    <div class="ig" style="margin-top:10px;">
+      <label>Heure de suppression</label>
+      <input type="time" id="fixed-time" value="12:00" onchange="saveSettings()">
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-ttl">🎨 Affichage</div>
+    <div class="srow">
+      <div style="font-size:14px;font-weight:600;">Mode clair</div>
+      <label class="toggle"><input type="checkbox" id="theme-tog" onchange="applyThemeToggle()"><div class="ttrack"></div><div class="tthumb"></div></label>
+    </div>
+  </div>
+  <div class="card" style="border-color:rgba(244,63,94,0.2);">
+    <div class="card-ttl" style="color:var(--err);">⚠️ Zone de danger</div>
+    <button class="btn btn-danger" onclick="deleteAll(false)">🗑️ Supprimer toutes les données</button>
+    <button class="btn btn-secondary" onclick="quitSession()" style="margin-top:8px;">🔄 Changer de profil</button>
+  </div>
+  <div class="card">
+    <div class="card-ttl">ℹ️ Session en cours</div>
+    <div class="info-block" id="info-block">—</div>
+  </div>
+</div>
+
+</div><!-- #app -->
+
+<!-- ══════ OVERLAY: COMMANDE ══════ -->
+<div class="overlay" id="order-overlay">
+  <div class="ocard">
+    <div class="o-hdr">
+      <div class="otitle" id="o-title">Commande</div>
+      <div class="ibtn" onclick="closeOrder()">✕</div>
+    </div>
+    <div class="osub" id="o-loc"></div>
+
+    <!-- 🚫 JEUN TOGGLE — prominent -->
+    <div class="jeun-banner" id="jeun-banner" onclick="toggleJeun()">
+      <div class="jeun-ico">🚫</div>
+      <div>
+        <div class="jeun-lbl">Patient à jeun</div>
+        <div class="jeun-sub">Aucun petit-déjeuner — prescription médicale</div>
+      </div>
+      <div class="jeun-check" id="jeun-check"></div>
+    </div>
+
+    <!-- Form (masqué si jeun) -->
+    <div id="order-form">
+      <div class="qg">
+        <div class="ql">☕ Boisson (un seul choix)</div>
+        <div class="qr">
+          <div class="qb" data-val="Thé" onclick="pickDrink(this)">Thé</div>
+          <div class="qb" data-val="Café" onclick="pickDrink(this)">Café</div>
+          <div class="qb" data-val="Chocolat" onclick="pickDrink(this)">Chocolat</div>
+          <div class="qb" data-val="Jus d'orange" onclick="pickDrink(this)">🍊 Jus</div>
+          <div class="qb" data-val="Rien" onclick="pickDrink(this)">Rien</div>
+        </div>
+      </div>
+      <div class="qg" id="opts-grp" style="opacity:0.35;pointer-events:none;">
+        <div class="ql">🥛 Options boisson</div>
+        <div class="qr">
+          <div class="qb" data-g="opt" data-val="Noir" onclick="tog(this,'opt')">Noir</div>
+          <div class="qb" data-g="opt" data-val="Avec lait" onclick="tog(this,'opt')">Avec lait</div>
+          <div class="qb" data-g="opt" data-val="Avec sucre" onclick="tog(this,'opt')">Avec sucre</div>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div class="qg">
+        <div class="ql">🥖 Accompagnement</div>
+        <div class="qr">
+          <div class="qb" data-g="food" data-val="Pain" onclick="tog(this,'food')">Pain</div>
+          <div class="qb" data-g="food" data-val="Biscotte" onclick="tog(this,'food')">Biscotte</div>
+          <div class="qb" data-g="food-none" data-val="Rien" onclick="tog(this,'food-none')">Rien</div>
+        </div>
+      </div>
+      <div class="qg">
+        <div class="ql">🧈 Tartinable</div>
+        <div class="qr">
+          <div class="qb" data-g="spread" data-val="Beurre" onclick="tog(this,'spread')">Beurre</div>
+          <div class="qb" data-g="spread" data-val="Confiture" onclick="tog(this,'spread')">Confiture</div>
+          <div class="qb" data-g="spread-none" data-val="Rien" onclick="tog(this,'spread-none')">Rien</div>
+        </div>
+      </div>
+      <div class="qg">
+        <div class="ql">🍮 Extras</div>
+        <div class="qr">
+          <div class="qb" data-g="extra" data-val="Compote" onclick="tog(this,'extra')">🍮 Compote</div>
+          <div class="qb" data-g="extra" data-val="Yaourt" onclick="tog(this,'extra')">🥛 Yaourt</div>
+          <div class="qb" data-g="extra-none" data-val="Rien" onclick="tog(this,'extra-none')">Rien</div>
+        </div>
+      </div>
+    </div>
+
+    <button class="btn btn-success" onclick="validateOrder()" style="margin-top:4px;">✅ Valider</button>
+    <button class="btn btn-secondary" onclick="closeOrder()" style="margin-top:8px;">Fermer sans valider</button>
+  </div>
+</div>
+
+<!-- ══════ OVERLAY: OCR ══════ -->
+<div class="overlay" id="ocr-overlay">
+  <div class="ocard">
+    <div class="o-hdr"><div class="otitle">📷 Import listing</div><div class="ibtn" onclick="closeOCR()">✕</div></div>
+    <div class="osub">Photographiez le listing RéSURGENCES. Claude Vision détecte noms et box.</div>
+    <div class="ig"><label>Photo du listing</label>
+      <input type="file" accept="image/*" capture="environment" id="ocr-file" class="file-inp" onchange="previewPhoto(event)">
+    </div>
+    <img id="ocr-img" style="width:100%;border-radius:var(--rsm);margin:8px 0;display:none;max-height:200px;object-fit:cover;" alt="">
+    <button class="btn btn-primary" id="ocr-btn" onclick="runOCR()">🔍 Analyser la photo</button>
+    <div id="ocr-msg" style="margin-top:10px;font-size:13px;color:var(--t2);display:none;line-height:1.6;"></div>
+    <div id="ocr-list" style="margin-top:8px;"></div>
+    <button class="btn btn-success" id="ocr-import-btn" onclick="importOCR()" style="margin-top:10px;display:none;">✅ Importer les patients cochés</button>
+  </div>
+</div>
+
+<!-- ══════ OVERLAY: QR ══════ -->
+<div class="overlay" id="qr-overlay">
+  <div class="ocard" style="text-align:center;">
+    <div class="o-hdr"><div class="otitle">📱 QR Code session</div><div class="ibtn" onclick="document.getElementById('qr-overlay').classList.remove('open')">✕</div></div>
+    <p style="font-size:13px;color:var(--t2);margin-bottom:16px;line-height:1.6;">L'AS de préparation scanne ce QR pour rejoindre la session automatiquement.</p>
+    <canvas id="qr-canvas" width="220" height="220"></canvas>
+    <div style="margin-top:13px;background:var(--bg2);border-radius:var(--rsm);padding:12px;">
+      <div style="font-size:10px;color:var(--t3);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px;">Code session</div>
+      <div style="font-size:26px;font-weight:900;letter-spacing:3px;color:var(--ac);font-variant-numeric:tabular-nums;" id="qr-code-txt">—</div>
+    </div>
+    <p style="font-size:11px;color:var(--t3);margin-top:9px;">Ou transmettez oralement le code.</p>
+    <button class="btn btn-secondary" onclick="document.getElementById('qr-overlay').classList.remove('open')" style="margin-top:13px;">Fermer</button>
+  </div>
+</div>
+
+<!-- Sync bar -->
+<div class="syncbar">
+  <div style="display:flex;align-items:center;"><span class="sdot wait" id="sync-dot"></span><span id="sync-label">Connexion...</span></div>
+  <div id="sync-time" style="font-size:10px;color:var(--t3);"></div>
+</div>
+
+<script>
+// ── CONFIG ───────────────────────────────────────
+const FB_URL  = 'https://ptit-dej-as-default-rtdb.europe-west1.firebasedatabase.app';
+const OCR_KEY = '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';
+
+const LOCS = {
+  B1:['Box 1','Box 2','Box 3','Box 4','Box 5G','Box 5D','Box 7G','Box 7D','Salle attente B1','Couloir B1'],
+  B2:['Box 9','Box 10G','Box 10D','Box 11','Box 12','Box 13','Box 14','Salle attente B2','Couloir B2'],
+  MA:["Salle d'attente"]
+};
+const SEC_LBL={B1:'Module B1',B2:'Module B2',MA:'Module A',OTHER:'—',ALL:'Tous'};
+
+// ── STATE ────────────────────────────────────────
+let S={
+  profile:null,sector:null,session:null,
+  patients:[],filter:'ALL',
+  curPid:null,curOrder:{},curJeun:false,
+  ocrCands:[],
+  syncOk:false,syncIv:null,delIv:null,pushIv:null,
+  lastReadyTs:0,
+  settings:{autoDelOn:true,autoDelH:4,useFixed:false,fixedTime:'12:00',theme:'dark',notifOn:false}
+};
+let _selP=null,_selSec=null;
+
+// ── INIT ─────────────────────────────────────────
+document.addEventListener('DOMContentLoaded',()=>{
+  loadSettings();
+  applyTheme(S.settings.theme);
+  const url=new URLSearchParams(window.location.search);
+  const us=url.get('session');
+  if(us){document.getElementById('manual-sess').value=us.toUpperCase();pickProfile('B');}
+  const saved=localStorage.getItem('pdj_sess');
+  if(saved){const v=JSON.parse(saved);S.profile=v.profile;S.sector=v.sector;S.session=v.session;bootApp();}
+});
+
+// ── SETUP ────────────────────────────────────────
+function pickProfile(p){
+  _selP=p;
+  document.getElementById('sp-a').classList.toggle('sel',p==='A');
+  document.getElementById('sp-b').classList.toggle('sel',p==='B');
+  document.getElementById('sector-block').style.display=p==='A'?'block':'none';
+  document.getElementById('profb-block').style.display=p==='B'?'block':'none';
+  if(p==='B')_selSec='ALL';
+  checkReady();
+}
+function pickSector(s){
+  _selSec=s;
+  ['b1','b2','ma'].forEach(x=>{const el=document.getElementById('sc-'+x);if(el)el.className='sec-card'+(x==='ma'?' full':'');});
+  document.getElementById('sc-'+s.toLowerCase()).classList.add('sel-'+s.toLowerCase());
+  checkReady();
+}
+function checkReady(){document.getElementById('start-btn').disabled=!(_selP&&(_selP==='B'||_selSec));}
+document.getElementById('manual-sess').addEventListener('input',checkReady);
+
+function genSession(){const n=new Date();return String(n.getMonth()+1).padStart(2,'0')+String(n.getDate()).padStart(2,'0')+'-'+String(n.getHours()).padStart(2,'0')+String(n.getMinutes()).padStart(2,'0');}
+
+async function startApp(){
+  S.profile=_selP;S.sector=_selSec||'ALL';
+  if(_selP==='A'){
+    S.session=genSession();
+    fetch(`${FB_URL}/latest_session.json`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(S.session)}).catch(()=>{});
+  } else {
+    const manual=document.getElementById('manual-sess').value.trim().toUpperCase();
+    if(manual){S.session=manual;}
+    else{try{const r=await fetch(`${FB_URL}/latest_session.json`);const d=await r.json();S.session=d||genSession();}catch{S.session=genSession();}}
+  }
+  localStorage.setItem('pdj_sess',JSON.stringify({profile:S.profile,sector:S.sector,session:S.session}));
+  bootApp();
+}
+
+function bootApp(){
+  document.getElementById('setup').classList.add('gone');
+  document.getElementById('app').style.display='block';
+  loadPatients();updateHeader();populateBoxSelect();renderPatients();renderPrep();startDelTimer();
+  setInterval(checkAutoDelete,60000);checkAutoDelete();
+  // Restore settings UI
+  setEl('autodel-on','checked',S.settings.autoDelOn);
+  setEl('autodel-h','value',S.settings.autoDelH);
+  setEl('use-fixed','checked',S.settings.useFixed);
+  setEl('fixed-time','value',S.settings.fixedTime||'12:00');
+  setEl('notif-on','checked',S.settings.notifOn);
+  document.getElementById('filter-bar').style.display=S.profile==='A'?'block':'none';
+  document.getElementById('qr-pill').style.display=S.profile==='A'?'flex':'none';
+  if(S.profile==='A') setFilter(S.sector);
+  else showTab('prep');
+  document.getElementById('info-block').innerHTML=`Session : <strong>${S.session}</strong><br>Profil : <strong>${S.profile==='A'?'A — Prise de commande':'B — Préparation'}</strong><br>Module : <strong>${SEC_LBL[S.sector]||S.sector}</strong>`;
+  document.getElementById('s-display').textContent=S.session||'—';
+  initSync();
+  if(S.settings.notifOn) requestNotifPerm();
+}
+
+function setEl(id,prop,val){const e=document.getElementById(id);if(e&&val!==undefined)e[prop]=val;}
+
+function quitSession(){
+  if(!confirm('Quitter cette session ?'))return;
+  localStorage.removeItem('pdj_sess');
+  if(S.syncIv)clearInterval(S.syncIv);
+  if(S.pushIv)clearInterval(S.pushIv);
+  S.profile=null;S.sector=null;S.session=null;
+  _selP=null;_selSec=null;
+  ['sp-a','sp-b'].forEach(id=>document.getElementById(id).classList.remove('sel'));
+  ['sector-block','profb-block'].forEach(id=>document.getElementById(id).style.display='none');
+  document.getElementById('start-btn').disabled=true;
+  document.getElementById('setup').classList.remove('gone');
+  document.getElementById('app').style.display='none';
+}
+function updateHeader(){document.getElementById('h-sub').textContent=S.profile==='A'?`Profil A · ${SEC_LBL[S.sector]||S.sector}`:'Profil B · Préparation';}
+
+// ── BOX SELECT ───────────────────────────────────
+// The sector is already known from profile setup.
+// Box select only shows locations WITHIN that sector (or all if ALL).
+function populateBoxSelect(f){
+  const sel=document.getElementById('new-box');
+  sel.innerHTML='<option value="">— dans le module (non précisé) —</option>';
+  const use=f||S.sector||'ALL';
+  const ag=(label,items)=>{const g=document.createElement('optgroup');g.label=label;items.forEach(l=>{const o=document.createElement('option');o.value=l;o.textContent=l;g.appendChild(o);});sel.appendChild(g);};
+  if(use==='B1') ag('Localisations Module B1',LOCS.B1);
+  else if(use==='B2') ag('Localisations Module B2',LOCS.B2);
+  else if(use==='MA') ag('Localisations Module A',LOCS.MA);
+  else{ag('Module B1',LOCS.B1);ag('Module B2',LOCS.B2);ag('Module A',LOCS.MA);}
+}
+// Sector is ALWAYS the one set at login; box just refines within it.
+function getSec(box){
+  if(!box)return S.sector||'OTHER';
+  if(LOCS.B1.includes(box))return'B1';
+  if(LOCS.B2.includes(box))return'B2';
+  if(LOCS.MA.includes(box))return'MA';
+  return S.sector||'OTHER';
+}
+
+function setFilter(f){
+  S.filter=f;
+  ['b1','b2','ma','all'].forEach(x=>{const el=document.getElementById('ft-'+x);if(el)el.className='ft-btn';});
+  const map={B1:'b1',B2:'b2',MA:'ma',ALL:'all'};
+  const el=document.getElementById('ft-'+map[f]);
+  if(el)el.classList.add({B1:'fb1',B2:'fb2',MA:'fma',ALL:'fall'}[f]);
+  populateBoxSelect(f);
+  renderPatients();
+}
+
+// ── PATIENTS ─────────────────────────────────────
+function gid(){return Date.now().toString(36)+Math.random().toString(36).substr(2,5);}
+
+function buildPatient(name,box){
+  return{id:gid(),name,box,sector:getSec(box),order:null,jeun:false,_done:false,_ready:false,createdAt:Date.now()};
+}
+
+// "Ajouter + ouvrir commande immédiatement"
+function addAndOrder(){
+  const name=document.getElementById('new-name').value.trim();
+  if(!name){notify('⚠️ Entrez un nom ou ID');return;}
+  const box=document.getElementById('new-box').value;
+  const p=buildPatient(name,box);
+  S.patients.push(p);
+  saveP();renderPatients();syncUp();
+  document.getElementById('new-name').value='';
+  document.getElementById('new-box').value='';
+  if(S.patients.length===1)startDelTimer();
+  openOrder(p.id); // open immediately
+}
+
+// "Ajouter seulement" — commande en attente
+function addOnly(){
+  const name=document.getElementById('new-name').value.trim();
+  if(!name){notify('⚠️ Entrez un nom ou ID');return;}
+  const box=document.getElementById('new-box').value;
+  const p=buildPatient(name,box);
+  S.patients.push(p);
+  saveP();renderPatients();syncUp();
+  document.getElementById('new-name').value='';
+  document.getElementById('new-box').value='';
+  notify('✅ '+name+' ajouté(e) — commande en attente');
+  if(S.patients.length===1)startDelTimer();
+}
+
+function delPatient(id,e){
+  e.stopPropagation();
+  if(!confirm('Supprimer ce patient ?'))return;
+  S.patients=S.patients.filter(p=>p.id!==id);
+  saveP();renderPatients();renderPrep();syncUp();
+}
+
+function saveP(){localStorage.setItem('pdj_pts_'+S.session,JSON.stringify(S.patients));}
+function loadPatients(){const r=localStorage.getItem('pdj_pts_'+S.session);S.patients=r?JSON.parse(r):[];}
+
+function renderPatients(){
+  const c=document.getElementById('patient-list');
+  let list=[...S.patients];
+  if(S.filter!=='ALL')list=list.filter(p=>p.sector===S.filter);
+  list.sort((a,b)=>{if(!a.box&&b.box)return 1;if(a.box&&!b.box)return -1;return a.box.localeCompare(b.box,'fr',{numeric:true});});
+  if(!list.length){
+    c.innerHTML=`<div class="empty"><span class="empty-i">🛏️</span><div class="empty-t">Aucun patient</div><div class="empty-s">Appuyez sur "Ajouter + Commande"<br>ou "Ajouter" pour mettre en attente</div></div>`;
+    updBadge();return;
+  }
+  c.innerHTML=list.map(p=>{
+    const sc=p.sector.toLowerCase();
+    const bxLabel=p.box||(SEC_LBL[p.sector]||p.sector);
+    let statusLine='';
+    if(p.jeun) statusLine=`<div class="pc-sum jeun-sum">🚫 À JEUN — pas de petit-déjeuner</div>`;
+    else if(p.order) statusLine=`<div class="pc-sum">${p._ready?'<span class="ready-badge">✅ Prêt</span>':''}${sumOrder(p.order)}</div>`;
+    else statusLine=`<div class="pc-sum" style="color:var(--t3);">⏳ Commande en attente — appuyer pour saisir</div>`;
+    const cardClass=p.jeun?'jeun':(p.order?'ordered':'');
+    return `<div class="pc ${cardClass}" onclick="openOrder('${p.id}')">
+      <div class="pc-h">
+        <div class="pc-name">${p.name}</div>
+        <div class="pc-chips">
+          <span class="sc-chip ${sc}">${SEC_LBL[p.sector]||p.sector}</span>
+          <span class="bx-chip">${bxLabel}</span>
+        </div>
+      </div>
+      ${statusLine}
+      <div class="pc-del" onclick="delPatient('${p.id}',event)">✕</div>
+    </div>`;
+  }).join('');
+  updBadge();
+}
+
+function updBadge(){
+  const n=S.patients.filter(p=>p.order||p.jeun).length;
+  const b=document.getElementById('prep-badge');
+  b.style.display=n?'inline':'none';b.textContent=n;
+}
+
+function sumOrder(o){
+  if(!o)return'';
+  const pts=[];
+  if(o.drink&&o.drink!=='Rien'){let d=o.drink;const opts=(o.opts||[]).filter(x=>x!=='Rien');if(opts.length)d+=' '+opts.join('+');pts.push('☕ '+d);}
+  const f=(o.food||[]).filter(x=>x!=='Rien');if(f.length)pts.push('🥖 '+f.join('+'));
+  const s=(o.spread||[]).filter(x=>x!=='Rien');if(s.length)pts.push('🧈 '+s.join('+'));
+  const e=(o.extra||[]).filter(x=>x!=='Rien');if(e.length)pts.push('🍮 '+e.join('+'));
+  return pts.length?pts.join(' · '):'✅ Rien';
+}
+
+// ── ORDER FORM ───────────────────────────────────
+function openOrder(id){
+  S.curPid=id;
+  const p=S.patients.find(x=>x.id===id);if(!p)return;
+  S.curOrder=p.order?JSON.parse(JSON.stringify(p.order)):{drink:null,opts:[],food:[],spread:[],extra:[]};
+  S.curJeun=!!p.jeun;
+
+  document.getElementById('o-title').textContent=p.name;
+  const secLabel=SEC_LBL[p.sector]||p.sector;
+  const boxLabel=p.box?`${p.box} · ${secLabel}`:secLabel;
+  document.getElementById('o-loc').textContent='📍 '+boxLabel;
+
+  // Reset QCM
+  document.querySelectorAll('.qb').forEach(b=>b.classList.remove('sd','so','sf','ss','se'));
+  if(S.curOrder.drink){const btn=document.querySelector(`.qb[data-val="${S.curOrder.drink}"]:not([data-g])`);if(btn)btn.classList.add('sd');}
+  const rst=(arr,g,cls)=>(arr||[]).forEach(v=>{const b=document.querySelector(`.qb[data-g="${g}"][data-val="${v}"]`);if(b)b.classList.add(cls);});
+  rst(S.curOrder.opts,'opt','so');rst(S.curOrder.food,'food','sf');rst(S.curOrder.spread,'spread','ss');rst(S.curOrder.extra,'extra','se');
+  const needOpts=S.curOrder.drink&&S.curOrder.drink!=='Rien'&&S.curOrder.drink!=="Jus d'orange";
+  const og=document.getElementById('opts-grp');og.style.opacity=needOpts?'1':'0.35';og.style.pointerEvents=needOpts?'auto':'none';
+
+  // Jeun state
+  updateJeunUI();
+  document.getElementById('order-overlay').classList.add('open');
+}
+function closeOrder(){document.getElementById('order-overlay').classList.remove('open');}
+
+function toggleJeun(){
+  S.curJeun=!S.curJeun;
+  updateJeunUI();
+}
+function updateJeunUI(){
+  const banner=document.getElementById('jeun-banner');
+  const check=document.getElementById('jeun-check');
+  const form=document.getElementById('order-form');
+  if(S.curJeun){
+    banner.classList.add('active');
+    check.classList.add('on');check.textContent='✓';
+    form.style.opacity='0.3';form.style.pointerEvents='none';
+  } else {
+    banner.classList.remove('active');
+    check.classList.remove('on');check.textContent='';
+    form.style.opacity='1';form.style.pointerEvents='auto';
+  }
+}
+
+function pickDrink(btn){
+  document.querySelectorAll('.qb:not([data-g])').forEach(b=>b.classList.remove('sd'));
+  btn.classList.add('sd');S.curOrder.drink=btn.dataset.val;
+  const needOpts=S.curOrder.drink!=='Rien'&&S.curOrder.drink!=="Jus d'orange";
+  const og=document.getElementById('opts-grp');og.style.opacity=needOpts?'1':'0.35';og.style.pointerEvents=needOpts?'auto':'none';
+}
+
+function tog(btn,g){
+  const isNone=g.endsWith('-none');
+  const base=isNone?g.split('-')[0]:g;
+  const key=base==='opt'?'opts':base;
+  const cls={opt:'so',food:'sf',spread:'ss',extra:'se'}[base];
+  if(isNone){document.querySelectorAll(`.qb[data-g="${base}"],.qb[data-g="${base}-none"]`).forEach(b=>b.classList.remove(cls));btn.classList.add(cls);S.curOrder[key]=['Rien'];return;}
+  const nb=document.querySelector(`.qb[data-g="${base}-none"]`);if(nb)nb.classList.remove(cls);
+  if(!S.curOrder[key])S.curOrder[key]=[];
+  S.curOrder[key]=S.curOrder[key].filter(v=>v!=='Rien');
+  if(btn.classList.contains(cls)){btn.classList.remove(cls);S.curOrder[key]=S.curOrder[key].filter(v=>v!==btn.dataset.val);}
+  else{btn.classList.add(cls);S.curOrder[key].push(btn.dataset.val);}
+}
+
+function validateOrder(){
+  const p=S.patients.find(x=>x.id===S.curPid);if(!p)return;
+  if(S.curJeun){
+    p.jeun=true;p.order=null;p._done=false;p._ready=false;
+  } else {
+    if(!S.curOrder.drink){notify('⚠️ Choisissez une boisson');return;}
+    p.jeun=false;p.order=S.curOrder;p._ready=false;
+  }
+  saveP();renderPatients();renderPrep();syncUp();
+  closeOrder();notify(S.curJeun?'🚫 Patient à jeun enregistré':'✅ Commande validée');
+}
+
+// ── PREP VIEW ────────────────────────────────────
+function renderPrep(){
+  const c=document.getElementById('prep-list');
+  // Include jeun patients in prep (they need to be tracked)
+  const wo=S.patients.filter(p=>p.order||p.jeun);
+  document.getElementById('prep-count').textContent=wo.length;
+  if(!wo.length){c.innerHTML=`<div class="empty"><span class="empty-i">📋</span><div class="empty-t">En attente de commandes</div><div class="empty-s">Les commandes validées s'affichent ici</div></div>`;return;}
+  const sorted=[...wo].sort((a,b)=>{if(!a.box&&b.box)return 1;if(a.box&&!b.box)return -1;return a.box.localeCompare(b.box,'fr',{numeric:true});});
+  const secs=['B1','B2','MA','OTHER'];
+  let html='';
+  secs.forEach(sec=>{
+    const grp=sorted.filter(p=>p.sector===sec);if(!grp.length)return;
+    html+=`<div class="sec-sep">${SEC_LBL[sec]||sec}</div>`;
+    html+=grp.map(p=>{
+      if(p.jeun) return `<div class="prc jeun-c">
+        <div class="prcheck" style="border-color:var(--purple);font-size:16px;">🚫</div>
+        <div class="pri">
+          <div class="prbox">${p.box||SEC_LBL[p.sector]||p.sector}</div>
+          <div class="prname">${p.name}</div>
+          <div class="prtags"><span class="prtag jeun">🚫 À JEUN — pas de plateau</span></div>
+        </div>
+      </div>`;
+      const o=p.order;
+      const opts=(o.opts||[]).filter(x=>x!=='Rien');
+      const dl=o.drink&&o.drink!=='Rien'?o.drink+(opts.length?' '+opts.join(', '):''):null;
+      const fi=(o.food||[]).filter(x=>x!=='Rien');
+      const si=(o.spread||[]).filter(x=>x!=='Rien');
+      const ei=(o.extra||[]).filter(x=>x!=='Rien');
+      return `<div class="prc ${p._done?'done-c':''}">
+        <div class="prcheck ${p._done?'done':''}" onclick="togDone('${p.id}')" title="${p._done?'Marquer non prêt':'Marquer prêt — notifie l\'AS du module'}">${p._done?'✓':''}</div>
+        <div class="pri">
+          <div class="prbox">${p.box||SEC_LBL[p.sector]||p.sector}${p._ready?'<span style="display:inline-block;background:rgba(34,197,94,0.15);color:var(--ok);font-size:10px;font-weight:800;padding:1px 7px;border-radius:7px;margin-left:7px;">Notifié ✓</span>':''}</div>
+          <div class="prname">${p.name}</div>
+          <div class="prtags">
+            ${dl?`<span class="prtag d">☕ ${dl}</span>`:`<span class="prtag n">Pas de boisson</span>`}
+            ${fi.map(f=>`<span class="prtag f">🥖 ${f}</span>`).join('')}
+            ${si.map(s=>`<span class="prtag s">🧈 ${s}</span>`).join('')}
+            ${ei.map(e=>`<span class="prtag e">🍮 ${e}</span>`).join('')}
+          </div>
+        </div>
+      </div>`;
+    }).join('');
+  });
+  c.innerHTML=html;
+}
+
+function togDone(id){
+  const p=S.patients.find(x=>x.id===id);if(!p||p.jeun)return;
+  p._done=!p._done;
+  if(p._done){
+    // Mark as ready + notify
+    p._ready=true;
+    p._readyTs=Date.now();
+    notifyReady(p);
+  }
+  saveP();renderPrep();syncUp();
+}
+
+// ── NOTIFICATIONS ────────────────────────────────
+function requestNotifPerm(){
+  if('Notification' in window&&Notification.permission==='default'){
+    Notification.requestPermission().then(r=>{if(r==='granted')notify('🔔 Notifications activées');});
+  }
+}
+
+function notifyReady(p){
+  const msg=`✅ Prêt : ${p.name} — ${p.box||SEC_LBL[p.sector]||p.sector}`;
+  // In-app banner (works on all devices without permission)
+  showPushBanner(msg,false);
+  // OS notification (requires permission — works when app is in background)
+  if(S.settings.notifOn&&'Notification' in window&&Notification.permission==='granted'){
+    new Notification('🍞 Petit-Déj Urgences',{body:msg,icon:'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="90">🍞</text></svg>'});
+  }
+  // Write to Firebase so Profil A devices can poll and show alert
+  fetch(`${FB_URL}/sessions/${S.session}/ready_alerts.json`,{
+    method:'PUT',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({msg,ts:Date.now(),sec:p.sector})
+  }).catch(()=>{});
+}
+
+function showPushBanner(msg,isReady=true){
+  const b=document.getElementById('push-banner');
+  const t=document.getElementById('push-txt');
+  const i=document.getElementById('push-ico');
+  t.textContent=msg;
+  i.textContent=isReady?'✅':'🔔';
+  b.className='push-banner show';
+  clearTimeout(b._to);
+  b._to=setTimeout(()=>b.classList.remove('show'),5000);
+}
+function closePush(){document.getElementById('push-banner').classList.remove('show');}
+
+// Poll ready alerts (Profil A watches for notifications from Profil B)
+function startReadyPoll(){
+  if(S.pushIv)clearInterval(S.pushIv);
+  S.lastReadyTs=Date.now();
+  S.pushIv=setInterval(async()=>{
+    try{
+      const r=await fetch(`${FB_URL}/sessions/${S.session}/ready_alerts.json`);
+      const d=await r.json();
+      if(d&&d.ts&&d.ts>S.lastReadyTs){
+        S.lastReadyTs=d.ts;
+        // Only notify if the sector matches this AS's module
+        if(d.sec===S.sector||S.sector==='ALL'){
+          showPushBanner(d.msg,true);
+          if(S.settings.notifOn&&'Notification' in window&&Notification.permission==='granted'){
+            new Notification('🍞 Commande prête !',{body:d.msg});
+          }
+          // Update local ready flags
+          syncDown();
+        }
+      }
+    }catch{}
+  },5000);
+}
+
+function resetOrders(){
+  if(!confirm('Effacer toutes les commandes ?'))return;
+  S.patients.forEach(p=>{p.order=null;p.jeun=false;p._done=false;p._ready=false;});
+  saveP();renderPatients();renderPrep();syncUp();notify('🗑️ Commandes effacées');
+}
+
+function exportRecap(){
+  const wo=S.patients.filter(p=>p.order||p.jeun);
+  if(!wo.length){notify('Aucune commande');return;}
+  const sorted=[...wo].sort((a,b)=>{if(!a.box&&b.box)return 1;if(a.box&&!b.box)return -1;return a.box.localeCompare(b.box,'fr',{numeric:true});});
+  let txt=`PETIT-DÉJEUNER URGENCES\nSession : ${S.session}\n${new Date().toLocaleString('fr-FR')}\n${'─'.repeat(44)}\n\n`;
+  sorted.forEach(p=>{
+    const loc=(p.box||SEC_LBL[p.sector]||p.sector).padEnd(16);
+    txt+=`${loc} ${p.name}\n  ${p.jeun?'🚫 À JEUN':sumOrder(p.order)}\n\n`;
+  });
+  const blob=new Blob([txt],{type:'text/plain'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`petitdej_${S.session}.txt`;a.click();
+  notify('📤 Exporté');
+}
+
+// ── OCR ──────────────────────────────────────────
+function openOCR(){document.getElementById('ocr-overlay').classList.add('open');}
+function closeOCR(){document.getElementById('ocr-overlay').classList.remove('open');}
+function previewPhoto(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=ev=>{const i=document.getElementById('ocr-img');i.src=ev.target.result;i.style.display='block';};r.readAsDataURL(f);}
+
+async function runOCR(){
+  const fi=document.getElementById('ocr-file');const msg=document.getElementById('ocr-msg');
+  if(!fi.files[0]){notify('⚠️ Choisissez une photo');return;}
+  const btn=document.getElementById('ocr-btn');btn.textContent='⏳ Analyse...';btn.disabled=true;
+  msg.style.display='block';msg.textContent='Envoi à Claude Vision...';
+  try{
+    const file=fi.files[0];const b64=await toB64(file);
+    const body={model:'anthropic/claude-3-5-sonnet',max_tokens:1500,messages:[{role:'user',content:[
+      {type:'image_url',image_url:{url:`data:${file.type};base64,${b64}`}},
+      {type:'text',text:`Tu regardes un écran de listing patients d'urgences (RéSURGENCES ou similaire). Pour chaque patient visible, extrait : nom/prénom et localisation (Box n°X, brancard couloir, etc.). Réponds UNIQUEMENT en JSON : [{"name":"Nom Prenom","box":"Box X"}]. Si illisible, retourne []. N'invente rien.`}
+    ]}]};
+    const resp=await fetch('https://openrouter.ai/api/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${OCR_KEY}`,'HTTP-Referer':'https://urgences-petitdej.app'},body:JSON.stringify(body)});
+    const data=await resp.json();if(!resp.ok)throw new Error(data.error?.message||'Erreur API');
+    const content=data.choices[0]?.message?.content||'[]';const match=content.match(/\[[\s\S]*\]/);if(!match)throw new Error('Format inattendu');
+    S.ocrCands=JSON.parse(match[0]);
+    if(!S.ocrCands.length){msg.textContent='⚠️ Aucun patient détecté. Photo plus nette ?';}
+    else{
+      msg.textContent=`✅ ${S.ocrCands.length} patient(s) détecté(s) :`;
+      document.getElementById('ocr-list').innerHTML=S.ocrCands.map((p,i)=>`
+        <div style="background:var(--bg2);border:1px solid var(--br2);border-radius:var(--rsm);padding:9px 12px;margin-bottom:6px;display:flex;gap:9px;align-items:center;">
+          <input type="checkbox" id="ocrp-${i}" checked style="width:17px;height:17px;accent-color:var(--ac);cursor:pointer;">
+          <label for="ocrp-${i}" style="flex:1;cursor:pointer;font-size:13px;color:var(--t1);text-transform:none;letter-spacing:0;">
+            <strong>${p.name}</strong> <span style="color:var(--t3);">—</span> <span style="color:var(--t2);">${p.box||'box non détecté'}</span>
+          </label>
+        </div>`).join('');
+      document.getElementById('ocr-import-btn').style.display='block';
+    }
+  }catch(err){msg.textContent='❌ '+err.message;}
+  finally{btn.textContent='🔍 Analyser la photo';btn.disabled=false;}
+}
+
+function importOCR(){
+  let n=0;
+  S.ocrCands.forEach((p,i)=>{
+    const cb=document.getElementById(`ocrp-${i}`);
+    if(cb&&cb.checked&&p.name){S.patients.push(buildPatient(p.name,p.box||''));n++;}
+  });
+  saveP();renderPatients();syncUp();closeOCR();
+  notify(`✅ ${n} patient(s) importé(s)`);
+  if(S.patients.length>0)startDelTimer();
+}
+function toB64(f){return new Promise((res,rej)=>{const r=new FileReader();r.onload=e=>res(e.target.result.split(',')[1]);r.onerror=rej;r.readAsDataURL(f);});}
+
+// ── QR CODE ──────────────────────────────────────
+function showQR(){document.getElementById('qr-overlay').classList.add('open');document.getElementById('qr-code-txt').textContent=S.session;drawQR();}
+function drawQR(){
+  const cv=document.getElementById('qr-canvas');const ctx=cv.getContext('2d');const W=220;ctx.clearRect(0,0,W,W);
+  const dark=document.documentElement.getAttribute('data-theme')!=='light';
+  const bg=dark?'#192032':'#ffffff';const fg='#5b8ff9';const t2='#8892ac';
+  ctx.fillStyle=bg;ctx.fillRect(0,0,W,W);
+  ctx.strokeStyle=fg;ctx.lineWidth=2.5;ctx.strokeRect(5,5,W-10,W-10);
+  const dc=(x,y)=>{ctx.fillStyle=fg;ctx.fillRect(x,y,32,32);ctx.fillStyle=bg;ctx.fillRect(x+5,y+5,22,22);ctx.fillStyle=fg;ctx.fillRect(x+10,y+10,12,12);};
+  dc(15,15);dc(173,15);dc(15,173);
+  const seed=S.session.split('').reduce((a,c)=>a+c.charCodeAt(0),0);
+  ctx.fillStyle=fg;
+  for(let rr=0;rr<8;rr++)for(let cc=0;cc<8;cc++){if((seed*(rr+3)*(cc+7)+rr*cc*11)%4===0){const x=62+cc*12,y=62+rr*12;if(x>58&&x<162&&y>58&&y<148)ctx.fillRect(x,y,9,9);}}
+  ctx.textAlign='center';
+  ctx.fillStyle=t2;ctx.font='10px -apple-system,sans-serif';ctx.fillText('SESSION',110,162);
+  ctx.fillStyle=fg;ctx.font='bold 20px -apple-system,sans-serif';ctx.fillText(S.session,110,186);
+  ctx.fillStyle=t2;ctx.font='9px -apple-system,sans-serif';ctx.fillText('Saisir dans Profil B',110,204);
+}
+
+// ── FIREBASE SYNC ────────────────────────────────
+async function syncUp(){
+  try{
+    await fetch(`${FB_URL}/sessions/${S.session}/patients.json`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(S.patients)});
+    S.syncOk=true;updSync();
+    document.getElementById('sync-time').textContent='Sync '+new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+  }catch{S.syncOk=false;updSync();}
+}
+async function syncDown(){
+  try{
+    const r=await fetch(`${FB_URL}/sessions/${S.session}/patients.json`);
+    if(!r.ok)throw new Error();
+    const d=await r.json();
+    if(Array.isArray(d)&&d.length){S.patients=d;saveP();renderPatients();renderPrep();document.getElementById('sync-time').textContent='Sync '+new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});}
+    S.syncOk=true;updSync();
+  }catch{S.syncOk=false;updSync();}
+}
+function initSync(){if(S.syncIv)clearInterval(S.syncIv);syncDown();S.syncIv=setInterval(syncDown,8000);startReadyPoll();}
+function syncNow(){syncDown();syncUp();notify('🔄 Synchronisation...');}
+function updSync(){const d=document.getElementById('sync-dot');const l=document.getElementById('sync-label');if(S.syncOk){d.className='sdot ok';l.textContent='Firebase connecté';}else{d.className='sdot off';l.textContent='Hors ligne';}}
+
+// ── AUTO DELETE ──────────────────────────────────
+function startDelTimer(){
+  if(S.delIv)clearInterval(S.delIv);
+  const bar=document.getElementById('timerbar');
+  const cfg=S.settings;
+  if(!cfg.autoDelOn||!S.patients.length){bar.style.display='none';return;}
+  const first=Math.min(...S.patients.map(p=>p.createdAt));
+  const delAt=first+cfg.autoDelH*3600000;
+  bar.style.display='flex';
+  const tick=()=>{const rem=delAt-Date.now();if(rem<=0){clearInterval(S.delIv);deleteAll(true);return;}const h=Math.floor(rem/3600000),m=Math.floor((rem%3600000)/60000);document.getElementById('timer-cd').textContent=h>0?`${h}h ${m}min`:`${m} min`;};
+  tick();S.delIv=setInterval(tick,30000);
+}
+function checkAutoDelete(){const cfg=S.settings;if(!cfg.autoDelOn||!cfg.useFixed||!cfg.fixedTime)return;const [hh,mm]=cfg.fixedTime.split(':').map(Number);const now=new Date();if(now.getHours()===hh&&now.getMinutes()===mm)deleteAll(true);}
+function deleteAll(auto=false){
+  if(!auto&&!confirm('Supprimer TOUTES les données ? Irréversible.'))return;
+  S.patients=[];localStorage.removeItem('pdj_pts_'+S.session);
+  fetch(`${FB_URL}/sessions/${S.session}/patients.json`,{method:'DELETE'}).catch(()=>{});
+  fetch(`${FB_URL}/sessions/${S.session}/ready_alerts.json`,{method:'DELETE'}).catch(()=>{});
+  renderPatients();renderPrep();document.getElementById('timerbar').style.display='none';
+  if(S.delIv)clearInterval(S.delIv);
+  notify(auto?'🗑️ Suppression auto effectuée':'🗑️ Données supprimées');
+}
+
+// ── SETTINGS ─────────────────────────────────────
+function saveSettings(){
+  S.settings={
+    autoDelOn:document.getElementById('autodel-on').checked,
+    autoDelH:parseInt(document.getElementById('autodel-h').value)||4,
+    useFixed:document.getElementById('use-fixed').checked,
+    fixedTime:document.getElementById('fixed-time').value||'12:00',
+    theme:document.documentElement.getAttribute('data-theme')||'dark',
+    notifOn:document.getElementById('notif-on').checked
+  };
+  localStorage.setItem('pdj_settings',JSON.stringify(S.settings));
+}
+function loadSettings(){
+  const r=localStorage.getItem('pdj_settings');
+  if(r){const saved=JSON.parse(r);S.settings={...S.settings,...saved};}
+  if(S.settings.autoDelOn===undefined)S.settings.autoDelOn=true;
+}
+
+// ── THEME ────────────────────────────────────────
+function toggleTheme(){applyTheme(document.documentElement.getAttribute('data-theme')==='light'?'dark':'light');}
+function applyThemeToggle(){applyTheme(document.getElementById('theme-tog').checked?'light':'dark');}
+function applyTheme(t){
+  document.documentElement.setAttribute('data-theme',t);
+  const tog=document.getElementById('theme-tog');if(tog)tog.checked=(t==='light');
+  S.settings.theme=t;localStorage.setItem('pdj_settings',JSON.stringify(S.settings));
+}
+
+// ── NAV ──────────────────────────────────────────
+function showTab(t){
+  ['patients','prep','settings'].forEach(x=>{document.getElementById('view-'+x)?.classList.remove('active');document.getElementById('tab-'+x)?.classList.remove('active');});
+  document.getElementById('view-'+t)?.classList.add('active');
+  document.getElementById('tab-'+t)?.classList.add('active');
+  if(t==='prep')renderPrep();
+}
+
+// ── NOTIFY ───────────────────────────────────────
+function notify(msg){const el=document.createElement('div');el.className='notif';el.textContent=msg;document.body.appendChild(el);setTimeout(()=>el.remove(),2900);}
+</script>
+</body>
+</html>
